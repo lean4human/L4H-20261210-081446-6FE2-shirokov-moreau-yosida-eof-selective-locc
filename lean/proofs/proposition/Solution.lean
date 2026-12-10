@@ -22,8 +22,15 @@ private theorem shirokovEnvelope_eq {a b : ℕ} (lam : ℝ)
     ShirokovSelectiveLOCC.envelope lam ρ =
       MoreauYosidaFormationSelectiveLoccRefutation.E_F_my lam ρ := by
   unfold ShirokovSelectiveLOCC.envelope MoreauYosidaFormationSelectiveLoccRefutation.E_F_my
-  simp only [shirokovFormation_eq, ShirokovSelectiveLOCC.traceNorm,
-    D5.S3.Quantum.Foundation.FiniteTraceDistance.traceNorm]
+  calc
+    _ = iInf (fun σ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b) =>
+      MoreauYosidaFormationSelectiveLoccRefutation.E_F σ + ENNReal.ofReal
+        (ShirokovSelectiveLOCC.traceNorm
+          (CStarMatrix.ofMatrix.symm ρ.val - CStarMatrix.ofMatrix.symm σ.val) / (2 * lam))) := by
+      apply iInf_congr
+      intro σ
+      rw [shirokovFormation_eq]
+    _ = _ := rfl
 
 private def shirokovProtocol {a b : ℕ} :
     MoreauYosidaFormationSelectiveLoccRefutation.Protocol a b → ShirokovSelectiveLOCC.Protocol a b
