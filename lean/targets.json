@@ -9,5 +9,33 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-081446-6FE2-shirokov-moreau-yosida-eof-selective-locc",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For positive integers $a,b$, consider density states on $\\mathcal H_{AB}=\\mathbb C^a\\otimes\\mathbb C^b$. The entanglement of formation is\n$$\nE_F(\\sigma)=\\inf_{\\sigma=\\sum_j q_j|\\psi_j\\rangle\\langle\\psi_j|}\\sum_j q_j S\\!\\left(\\operatorname{Tr}_B|\\psi_j\\rangle\\langle\\psi_j|\\right),\n$$\nwhere the infimum ranges over all finite ensembles of unit vectors with probabilities $q_j$, and $S$ is the von Neumann entropy with natural logarithms. For $\\lambda>0$, define the Moreau–Yosida approximation\n$$\nE_F^\\lambda(\\rho)=\\inf_{\\sigma\\in\\mathfrak S(\\mathcal H_{AB})}\n\\left(E_F(\\sigma)+\\frac{\\|\\rho-\\sigma\\|_1}{2\\lambda}\\right).\n$$\n\nFor every $a,b,\\lambda$ as above, every input density state $\\rho$, and every finite-round protocol of selective local operations and classical communication (LOCC) on the fixed local spaces, let $p_i$ and $\\rho_i$ denote the probabilities and normalized density states of its terminal outcomes. Does the following inequality always hold?\n$$\n\\sum_i p_iE_F^\\lambda(\\rho_i)\\le E_F^\\lambda(\\rho).\n$$",
+          "title": "Shirokov’s Moreau–Yosida approximation of entanglement of formation under finite-dimensional, finite-round selective LOCC",
+          "value": "The question asks whether $E_F^\\lambda$ is an entanglement monotone on average when the parties retain the classical measurement outcomes. The paper proves monotonicity under nonselective LOCC in Corollary 1."
+        },
+        "zh": {
+          "statement": "设 $a,b$ 为正整数，考虑 $\\mathcal H_{AB}=\\mathbb C^a\\otimes\\mathbb C^b$ 上的密度态。纠缠形成量为\n$$\nE_F(\\sigma)=\\inf_{\\sigma=\\sum_j q_j|\\psi_j\\rangle\\langle\\psi_j|}\\sum_j q_j S\\!\\left(\\operatorname{Tr}_B|\\psi_j\\rangle\\langle\\psi_j|\\right),\n$$\n其中下确界遍历以 $\\sigma$ 为平均态的所有有限纯态系综，$\\psi_j$ 是单位向量，$q_j$ 是相应概率，$S$ 是以自然对数定义的冯诺依曼熵。对 $\\lambda>0$，定义 Moreau–Yosida 近似\n$$\nE_F^\\lambda(\\rho)=\\inf_{\\sigma\\in\\mathfrak S(\\mathcal H_{AB})}\n\\left(E_F(\\sigma)+\\frac{\\|\\rho-\\sigma\\|_1}{2\\lambda}\\right).\n$$\n\n对上述任意 $a,b,\\lambda$、任意输入密度态 $\\rho$，以及固定局部空间上的任意有限轮选择性局部操作与经典通信（LOCC）协议，记 $p_i$ 和 $\\rho_i$ 为各终端结果的概率与归一化密度态。下列不等式是否总成立？\n$$\n\\sum_i p_iE_F^\\lambda(\\rho_i)\\le E_F^\\lambda(\\rho).\n$$",
+          "title": "Shirokov 的纠缠形成量 Moreau–Yosida 近似在有限维有限轮选择性 LOCC 下的单调性",
+          "value": "本题考察各方保留经典测量结果时，$E_F^\\lambda$ 是否仍为平均意义下的纠缠单调量。论文推论 1 已证明其在非选择性 LOCC 下的单调性。"
+        }
+      },
+      "source": {
+        "authors": [
+          "M. E. Shirokov"
+        ],
+        "locator": "§7, printed and PDF p. 20, heading and first paragraph. The finite-dimensional convex roof is Eq. (1), p. 2, and the approximation is Eq. (13), p. 6, with the unsquared-norm convention in footnote 7, p. 7.",
+        "path": "README.md",
+        "prior_credit": "M. E. Shirokov posed the selective monotonicity conjecture in §7 of arXiv:2609.30246v1. TrureTuring contributors refuted the finite-dimensional, finite-round statement in MoreauYosidaFormationSelectiveLoccRefutation.result at commit 1161e97e2525bf5f234321685d4420c8c52f30a4. Their counterexample uses an Alice-only two-outcome projective measurement on a 5-by-3 system at λ = 7/2, so it also refutes the unrestricted universal conjecture.",
+        "revision": "5e099772ebdd09dce578876d36313ef8614f1b9c",
+        "sha256": "1287cafda82533a40e060884355485f82d775768d0cae94266c7a72651a7c4b0"
+      },
+      "state": "preparing",
+      "target_digest": "d73084d728ee7aa6aa9f7ef735b0b0b35e37b39171ecf410795db83d92a1ff9b"
+    }
+  }
 }
