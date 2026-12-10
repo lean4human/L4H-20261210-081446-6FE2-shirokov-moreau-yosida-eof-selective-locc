@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For positive integers $a,b$, consider density states on $\\mathcal H_{AB}=\\mathbb C^a\\otimes\\mathbb C^b$.",
+      "id": "finite-density-states",
+      "lean_fragment": "abbrev ShirokovSelectiveLOCC.DensityState (n : Type*) [Fintype n] [DecidableEq n] :=\n  {ρ : CStarMatrix n n ℂ // 0 ≤ ρ ∧ Matrix.trace ρ = 1}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The states are positive semidefinite matrices of trace one.",
+      "id": "density-operator",
+      "lean_fragment": "  {ρ : CStarMatrix n n ℂ // 0 ≤ ρ ∧ Matrix.trace ρ = 1}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nE_F(\\sigma)=\\inf_{\\sigma=\\sum_j q_j|\\psi_j\\rangle\\langle\\psi_j|}\\sum_j q_j S\\!\\left(\\operatorname{Tr}_B|\\psi_j\\rangle\\langle\\psi_j|\\right),\n$$\nwhere the infimum ranges over all finite ensembles of unit vectors with probabilities $q_j$, and $S$ is the von Neumann entropy with natural logarithms. For $\\lambda>0$, define the Moreau–Yosida approximation",
+      "id": "finite-pure-state-convex-roof",
+      "lean_fragment": "structure ShirokovSelectiveLOCC.Ensemble {a b : ℕ} (N : ℕ)\n    (ρ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)) where\n  p : Fin N → ℝ\n  p_nonneg : ∀ i, 0 ≤ p i\n  p_sum : ∑ i, p i = 1\n  ψ : Fin N → ShirokovSelectiveLOCC.Pure a b\n  average : ∑ i, (p i : ℂ) • ShirokovSelectiveLOCC.rankOne (fun x => (ψ i).val x.1 x.2) =\n    CStarMatrix.ofMatrix.symm ρ.val\n\nnoncomputable def ShirokovSelectiveLOCC.partialTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a c => ∑ b, joint (a, b) (c, b)\n\nnoncomputable def ShirokovSelectiveLOCC.entropy {n : Type*} [Fintype n] [DecidableEq n]\n    (ρ : CStarMatrix n n ℂ) : ℝ :=\n  -(Matrix.trace (ρ * CFC.log ρ)).re\n\nnoncomputable def ShirokovSelectiveLOCC.cost {a b N : ℕ}\n    {ρ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)}\n    (e : ShirokovSelectiveLOCC.Ensemble N ρ) : ℝ :=\n  ∑ i, e.p i * ShirokovSelectiveLOCC.entropy\n    (CStarMatrix.ofMatrix (ShirokovSelectiveLOCC.partialTraceRight\n      (CStarMatrix.ofMatrix (ShirokovSelectiveLOCC.rankOne (fun x => (e.ψ i).val x.1 x.2)))))\n\n/-- Equation (1) with all finite pure-state ensembles. -/\nnoncomputable def ShirokovSelectiveLOCC.formation {a b : ℕ}\n    (ρ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)) : ENNReal :=\n  ⨅ N, ⨅ e : ShirokovSelectiveLOCC.Ensemble N ρ, ENNReal.ofReal (ShirokovSelectiveLOCC.cost e)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The penalty uses the unsquared trace norm $\\|X\\|_1=\\operatorname{Tr}\\sqrt{X^\\dagger X}$.",
+      "id": "unsquared-trace-norm",
+      "lean_fragment": "noncomputable def ShirokovSelectiveLOCC.traceNorm {a b : ℕ}\n    (M : ShirokovSelectiveLOCC.JointMatrix a b) : ℝ :=\n  open MatrixOrder in\n  RCLike.re (CFC.sqrt (Mᴴ * M)).trace",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nE_F^\\lambda(\\rho)=\\inf_{\\sigma\\in\\mathfrak S(\\mathcal H_{AB})}\n\\left(E_F(\\sigma)+\\frac{\\|\\rho-\\sigma\\|_1}{2\\lambda}\\right).\n$$",
+      "id": "moreau-yosida-approximation",
+      "lean_fragment": "noncomputable def ShirokovSelectiveLOCC.envelope {a b : ℕ} (lam : ℝ)\n    (ρ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)) : ENNReal :=\n  ⨅ σ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b),\n    ShirokovSelectiveLOCC.formation σ + ENNReal.ofReal\n      (ShirokovSelectiveLOCC.traceNorm\n        (CStarMatrix.ofMatrix.symm ρ.val - CStarMatrix.ofMatrix.symm σ.val) / (2 * lam))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A protocol is a finite tree of local Kraus instruments conditioned on earlier classical outcomes. At each node the acting party’s operators satisfy $\\sum_{i,j}K_{ij}^\\dagger K_{ij}=I$, with the sum over $j$ grouping the Kraus operators for outcome $i$. The operators act as the identity on the other party.",
+      "id": "finite-selective-local-protocol",
+      "lean_fragment": "structure ShirokovSelectiveLOCC.LocalInstrument (d : ℕ) where\n  outcomes : ℕ\n  krausCount : Fin outcomes → ℕ\n  K : (i : Fin outcomes) → Fin (krausCount i) → Matrix (Fin d) (Fin d) ℂ\n  complete : ∑ i, ∑ j, (K i j)ᴴ * K i j = 1\n\n/-- A finite tree of local instruments conditioned on the classical history. -/\ninductive ShirokovSelectiveLOCC.Protocol (a b : ℕ) where\n  | done\n  | alice (I : ShirokovSelectiveLOCC.LocalInstrument a)\n      (next : Fin I.outcomes → ShirokovSelectiveLOCC.Protocol a b)\n  | bob (I : ShirokovSelectiveLOCC.LocalInstrument b)\n      (next : Fin I.outcomes → ShirokovSelectiveLOCC.Protocol a b)\n\n/-- Unnormalized leaf matrices in classical outcome order. -/\nnoncomputable def ShirokovSelectiveLOCC.branchList {a b : ℕ} :\n    ShirokovSelectiveLOCC.Protocol a b → ShirokovSelectiveLOCC.JointMatrix a b →\n    List (ShirokovSelectiveLOCC.JointMatrix a b)\n  | .done, ρ => [ρ]\n  | .alice I next, ρ => (List.finRange I.outcomes).flatMap fun i =>\n      ShirokovSelectiveLOCC.branchList (next i) (∑ j, Matrix.kronecker (I.K i j) (1 : Matrix (Fin b) (Fin b) ℂ) * ρ *\n        (Matrix.kronecker (I.K i j) (1 : Matrix (Fin b) (Fin b) ℂ))ᴴ)\n  | .bob I next, ρ => (List.finRange I.outcomes).flatMap fun i =>\n      ShirokovSelectiveLOCC.branchList (next i) (∑ j, Matrix.kronecker (1 : Matrix (Fin a) (Fin a) ℂ) (I.K i j) * ρ *\n        (Matrix.kronecker (1 : Matrix (Fin a) (Fin a) ℂ) (I.K i j))ᴴ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The unnormalized matrix at leaf $i$ is $p_i\\rho_i$, with $p_i\\ge 0$ and $\\sum_i p_i=1$. At a zero-probability leaf any normalized density state may be assigned.",
+      "id": "normalized-terminal-ensemble",
+      "lean_fragment": "      (N : ℕ) (p : Fin N → ℝ)\n      (out : Fin N → ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)),\n      (∀ i, 0 ≤ p i) → (∑ i, p i = 1) →\n      ShirokovSelectiveLOCC.branchList T (CStarMatrix.ofMatrix.symm ρ.val) =\n        (List.finRange N).map (fun i => (p i : ℂ) • CStarMatrix.ofMatrix.symm (out i).val) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $a,b,\\lambda$ as above, every input density state $\\rho$, and every finite-round protocol of selective local operations and classical communication (LOCC) on the fixed local spaces, let $p_i$ and $\\rho_i$ denote the probabilities and normalized density states of its terminal outcomes. Does the following inequality always hold?\n$$\n\\sum_i p_iE_F^\\lambda(\\rho_i)\\le E_F^\\lambda(\\rho).\n$$",
+      "id": "selective-average-inequality",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (a b : ℕ), 0 < a → 0 < b → ∀ lam : ℝ, 0 < lam →\n    ∀ (ρ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b))\n      (T : ShirokovSelectiveLOCC.Protocol a b)\n      (N : ℕ) (p : Fin N → ℝ)\n      (out : Fin N → ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)),\n      (∀ i, 0 ≤ p i) → (∑ i, p i = 1) →\n      ShirokovSelectiveLOCC.branchList T (CStarMatrix.ofMatrix.symm ρ.val) =\n        (List.finRange N).map (fun i => (p i : ℂ) • CStarMatrix.ofMatrix.symm (out i).val) →\n      (∑ i, ENNReal.ofReal (p i) * ShirokovSelectiveLOCC.envelope lam (out i)) ≤\n        ShirokovSelectiveLOCC.envelope lam ρ",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-5e099772ebdd09dce578876d36313ef8614f1b9c",
+  "reading": {
+    "en": {
+      "contribution": "The registered proposition expresses the finite-dimensional, finite-round version of that question with a finite pure-state convex roof, the unsquared trace-norm penalty and a finite tree of local instruments.",
+      "credit": "M. E. Shirokov posed the conjecture in arXiv:2609.30246v1, §7, p. 20. TrureTuring contributors gave the finite one-round refutation at revision 1161e97e2525bf5f234321685d4420c8c52f30a4.",
+      "motivation": "Corollary 1 of Shirokov’s paper proves that the approximation cannot increase under nonselective LOCC. Section 7 asks whether monotonicity also holds on average when the classical outcomes are retained.",
+      "statement": "For positive integers $a,b$, consider density states on $\\mathcal H_{AB}=\\mathbb C^a\\otimes\\mathbb C^b$. The entanglement of formation is\n$$\nE_F(\\sigma)=\\inf_{\\sigma=\\sum_j q_j|\\psi_j\\rangle\\langle\\psi_j|}\\sum_j q_j S\\!\\left(\\operatorname{Tr}_B|\\psi_j\\rangle\\langle\\psi_j|\\right),\n$$\nwhere the infimum ranges over all finite ensembles of unit vectors with probabilities $q_j$, and $S$ is the von Neumann entropy with natural logarithms. For $\\lambda>0$, define the Moreau–Yosida approximation\n$$\nE_F^\\lambda(\\rho)=\\inf_{\\sigma\\in\\mathfrak S(\\mathcal H_{AB})}\n\\left(E_F(\\sigma)+\\frac{\\|\\rho-\\sigma\\|_1}{2\\lambda}\\right).\n$$\n\nFor every $a,b,\\lambda$ as above, every input density state $\\rho$, and every finite-round protocol of selective local operations and classical communication (LOCC) on the fixed local spaces, let $p_i$ and $\\rho_i$ denote the probabilities and normalized density states of its terminal outcomes. Does the following inequality always hold?\n$$\n\\sum_i p_iE_F^\\lambda(\\rho_i)\\le E_F^\\lambda(\\rho).\n$$",
+      "title": "Shirokov’s Moreau–Yosida approximation of entanglement of formation under finite-dimensional, finite-round selective LOCC"
+    },
+    "zh": {
+      "contribution": "本站目标固定正有限局部维数和有限轮协议，采用全部有限纯态系综定义纠缠形成量，以未平方迹范数作惩罚，并通过局部 Kraus 仪器树记录终端结果。",
+      "credit": "M. E. Shirokov 在 arXiv:2609.30246v1 第 7 节第 20 页提出猜想。TrureTuring 贡献者在固定提交 1161e97e2525bf5f234321685d4420c8c52f30a4 给出有限维一轮否证。",
+      "motivation": "Shirokov 在推论 1 证明了该近似在非选择性 LOCC 下的单调性。第 7 节提出，当各方保留经典测量结果时，按概率加权的近似值是否仍然单调。",
+      "statement": "设 $a,b$ 为正整数，考虑 $\\mathcal H_{AB}=\\mathbb C^a\\otimes\\mathbb C^b$ 上的密度态。纠缠形成量为\n$$\nE_F(\\sigma)=\\inf_{\\sigma=\\sum_j q_j|\\psi_j\\rangle\\langle\\psi_j|}\\sum_j q_j S\\!\\left(\\operatorname{Tr}_B|\\psi_j\\rangle\\langle\\psi_j|\\right),\n$$\n其中下确界遍历以 $\\sigma$ 为平均态的所有有限纯态系综，$\\psi_j$ 是单位向量，$q_j$ 是相应概率，$S$ 是以自然对数定义的冯诺依曼熵。对 $\\lambda>0$，定义 Moreau–Yosida 近似\n$$\nE_F^\\lambda(\\rho)=\\inf_{\\sigma\\in\\mathfrak S(\\mathcal H_{AB})}\n\\left(E_F(\\sigma)+\\frac{\\|\\rho-\\sigma\\|_1}{2\\lambda}\\right).\n$$\n\n对上述任意 $a,b,\\lambda$、任意输入密度态 $\\rho$，以及固定局部空间上的任意有限轮选择性局部操作与经典通信（LOCC）协议，记 $p_i$ 和 $\\rho_i$ 为各终端结果的概率与归一化密度态。下列不等式是否总成立？\n$$\n\\sum_i p_iE_F^\\lambda(\\rho_i)\\le E_F^\\lambda(\\rho).\n$$",
+      "title": "Shirokov 的纠缠形成量 Moreau–Yosida 近似在有限维有限轮选择性 LOCC 下的单调性"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-081446-6FE2-shirokov-moreau-yosida-eof-selective-locc",
+  "review_scope": {
+    "boundary_cases": "One-dimensional factors and the done protocol are included. States can have zero eigenvalues and leaf probabilities can vanish. Parameter zero and zero-dimensional factors are excluded explicitly.",
+    "correspondence": {
+      "conclusion": "The probability-weighted average of the terminal approximation values is at most the input approximation value. The frozen Lean target asserts that inequality in the conjectured direction.",
+      "correspondence": "The matrix density carrier, the two infima, the grouped Kraus recursion, the terminal list identity and the final inequality account for each mathematical obligation in the frozen README.",
+      "definitions": "Equation (1) and §2 determine the finite pure-state convex roof and entropy. Equation (13) and footnote 7 determine the approximation using the unsquared trace norm on the same state space.",
+      "hypotheses": "Positive finite local dimensions, a positive real parameter and a complete finite local instrument tree are required. Each terminal matrix is represented by its probability times a density state.",
+      "reviewer": "site-review-_KEUZMRqNSmc5Oan3V3b7d4Ao7c-BRsMkprZqURl_jw",
+      "scope": "The paper addresses general separable local Hilbert spaces. The source question is registered in finite dimensions with finite-round protocols on fixed local spaces, which contain the cited one-round witness.",
+      "source_statement": "The heading and conjectural sentence of §7, p. 20 of arXiv:2609.30246v1 ask whether the approximation is nonincreasing under selective LOCC. Corollary 1 footnote 10 calls this an open question."
+    },
+    "dependencies": "The frozen Target.lean text imports Mathlib for matrix operations, continuous functional calculus and nonnegative extended reals. Solution.lean separately imports the fixed TrureTuring disproof.",
+    "domains": "Fin a × Fin b indexes the joint matrix. Density states are positive semidefinite complex matrices of trace one. Ensemble and terminal indices are finite and the approximation takes values in ENNReal.",
+    "nonvacuity": "Finite density states and their spectral ensembles exist for all permitted dimensions. The done protocol and the two-outcome local projective measurement both realize the branch hypotheses.",
+    "preparer": "site-publication-5e099772ebdd09dce578876d36313ef8614f1b9c",
+    "reviewer": "site-review-_KEUZMRqNSmc5Oan3V3b7d4Ao7c-BRsMkprZqURl_jw",
+    "source_sha256": "1287cafda82533a40e060884355485f82d775768d0cae94266c7a72651a7c4b0",
+    "target_digest": "d73084d728ee7aa6aa9f7ef735b0b0b35e37b39171ecf410795db83d92a1ff9b"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "M. E. Shirokov"
+    ],
+    "locator": "§7, printed and PDF p. 20, heading and first paragraph. The finite-dimensional convex roof is Eq. (1), p. 2, and the approximation is Eq. (13), p. 6, with the unsquared-norm convention in footnote 7, p. 7.",
+    "path": "README.md",
+    "prior_credit": "M. E. Shirokov posed the selective monotonicity conjecture in §7 of arXiv:2609.30246v1. TrureTuring contributors refuted the finite-dimensional, finite-round statement in MoreauYosidaFormationSelectiveLoccRefutation.result at commit 1161e97e2525bf5f234321685d4420c8c52f30a4. Their counterexample uses an Alice-only two-outcome projective measurement on a 5-by-3 system at λ = 7/2, so it also refutes the unrestricted universal conjecture.",
+    "revision": "5e099772ebdd09dce578876d36313ef8614f1b9c",
+    "sha256": "1287cafda82533a40e060884355485f82d775768d0cae94266c7a72651a7c4b0"
+  },
+  "source_digest": "1287cafda82533a40e060884355485f82d775768d0cae94266c7a72651a7c4b0",
+  "sources": {
+    "README.md": {
+      "sha256": "1287cafda82533a40e060884355485f82d775768d0cae94266c7a72651a7c4b0"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators ComplexOrder MatrixOrder\nopen Matrix\n\nabbrev ShirokovSelectiveLOCC.JointMatrix (a b : ℕ) :=\n  Matrix (Fin a × Fin b) (Fin a × Fin b) ℂ\n\nnoncomputable def ShirokovSelectiveLOCC.traceNorm {a b : ℕ}\n    (M : ShirokovSelectiveLOCC.JointMatrix a b) : ℝ :=\n  open MatrixOrder in\n  RCLike.re (CFC.sqrt (Mᴴ * M)).trace\n\nopen scoped CStarAlgebra\n\nabbrev ShirokovSelectiveLOCC.DensityState (n : Type*) [Fintype n] [DecidableEq n] :=\n  {ρ : CStarMatrix n n ℂ // 0 ≤ ρ ∧ Matrix.trace ρ = 1}\n\nabbrev ShirokovSelectiveLOCC.Coeff (a b : ℕ) := Matrix (Fin a) (Fin b) ℂ\n\nnoncomputable def ShirokovSelectiveLOCC.mass {a b : ℕ} (M : ShirokovSelectiveLOCC.Coeff a b) : ℝ :=\n  ∑ i, ∑ j, Complex.normSq (M i j)\n\nabbrev ShirokovSelectiveLOCC.Pure (a b : ℕ) :=\n  {M : ShirokovSelectiveLOCC.Coeff a b // ShirokovSelectiveLOCC.mass M = 1}\n\nnoncomputable def ShirokovSelectiveLOCC.rankOne {n : Type*} (v : n → ℂ) : Matrix n n ℂ :=\n  Matrix.vecMulVec v (star v)\n\n/-- A finite pure-state ensemble with prescribed average density matrix. -/\nstructure ShirokovSelectiveLOCC.Ensemble {a b : ℕ} (N : ℕ)\n    (ρ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)) where\n  p : Fin N → ℝ\n  p_nonneg : ∀ i, 0 ≤ p i\n  p_sum : ∑ i, p i = 1\n  ψ : Fin N → ShirokovSelectiveLOCC.Pure a b\n  average : ∑ i, (p i : ℂ) • ShirokovSelectiveLOCC.rankOne (fun x => (ψ i).val x.1 x.2) =\n    CStarMatrix.ofMatrix.symm ρ.val\n\nnoncomputable def ShirokovSelectiveLOCC.partialTraceRight {A B : Type*} [Fintype B]\n    (joint : Matrix (A × B) (A × B) ℂ) : Matrix A A ℂ :=\n  fun a c => ∑ b, joint (a, b) (c, b)\n\nnoncomputable def ShirokovSelectiveLOCC.entropy {n : Type*} [Fintype n] [DecidableEq n]\n    (ρ : CStarMatrix n n ℂ) : ℝ :=\n  -(Matrix.trace (ρ * CFC.log ρ)).re\n\nnoncomputable def ShirokovSelectiveLOCC.cost {a b N : ℕ}\n    {ρ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)}\n    (e : ShirokovSelectiveLOCC.Ensemble N ρ) : ℝ :=\n  ∑ i, e.p i * ShirokovSelectiveLOCC.entropy\n    (CStarMatrix.ofMatrix (ShirokovSelectiveLOCC.partialTraceRight\n      (CStarMatrix.ofMatrix (ShirokovSelectiveLOCC.rankOne (fun x => (e.ψ i).val x.1 x.2)))))\n\n/-- Equation (1) with all finite pure-state ensembles. -/\nnoncomputable def ShirokovSelectiveLOCC.formation {a b : ℕ}\n    (ρ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)) : ENNReal :=\n  ⨅ N, ⨅ e : ShirokovSelectiveLOCC.Ensemble N ρ, ENNReal.ofReal (ShirokovSelectiveLOCC.cost e)\n\n/-- Equation (13) with the unsquared trace norm. -/\nnoncomputable def ShirokovSelectiveLOCC.envelope {a b : ℕ} (lam : ℝ)\n    (ρ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)) : ENNReal :=\n  ⨅ σ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b),\n    ShirokovSelectiveLOCC.formation σ + ENNReal.ofReal\n      (ShirokovSelectiveLOCC.traceNorm\n        (CStarMatrix.ofMatrix.symm ρ.val - CStarMatrix.ofMatrix.symm σ.val) / (2 * lam))\n\n/-- Each classical outcome may have several Kraus operators. -/\nstructure ShirokovSelectiveLOCC.LocalInstrument (d : ℕ) where\n  outcomes : ℕ\n  krausCount : Fin outcomes → ℕ\n  K : (i : Fin outcomes) → Fin (krausCount i) → Matrix (Fin d) (Fin d) ℂ\n  complete : ∑ i, ∑ j, (K i j)ᴴ * K i j = 1\n\n/-- A finite tree of local instruments conditioned on the classical history. -/\ninductive ShirokovSelectiveLOCC.Protocol (a b : ℕ) where\n  | done\n  | alice (I : ShirokovSelectiveLOCC.LocalInstrument a)\n      (next : Fin I.outcomes → ShirokovSelectiveLOCC.Protocol a b)\n  | bob (I : ShirokovSelectiveLOCC.LocalInstrument b)\n      (next : Fin I.outcomes → ShirokovSelectiveLOCC.Protocol a b)\n\n/-- Unnormalized leaf matrices in classical outcome order. -/\nnoncomputable def ShirokovSelectiveLOCC.branchList {a b : ℕ} :\n    ShirokovSelectiveLOCC.Protocol a b → ShirokovSelectiveLOCC.JointMatrix a b →\n    List (ShirokovSelectiveLOCC.JointMatrix a b)\n  | .done, ρ => [ρ]\n  | .alice I next, ρ => (List.finRange I.outcomes).flatMap fun i =>\n      ShirokovSelectiveLOCC.branchList (next i) (∑ j, Matrix.kronecker (I.K i j) (1 : Matrix (Fin b) (Fin b) ℂ) * ρ *\n        (Matrix.kronecker (I.K i j) (1 : Matrix (Fin b) (Fin b) ℂ))ᴴ)\n  | .bob I next, ρ => (List.finRange I.outcomes).flatMap fun i =>\n      ShirokovSelectiveLOCC.branchList (next i) (∑ j, Matrix.kronecker (1 : Matrix (Fin a) (Fin a) ℂ) (I.K i j) * ρ *\n        (Matrix.kronecker (1 : Matrix (Fin a) (Fin a) ℂ) (I.K i j))ᴴ)\n\n/-- Selective monotonicity in positive finite dimensions for finite LOCC protocols on the same space. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (a b : ℕ), 0 < a → 0 < b → ∀ lam : ℝ, 0 < lam →\n    ∀ (ρ : ShirokovSelectiveLOCC.DensityState (Fin a × Fin b))\n      (T : ShirokovSelectiveLOCC.Protocol a b)\n      (N : ℕ) (p : Fin N → ℝ)\n      (out : Fin N → ShirokovSelectiveLOCC.DensityState (Fin a × Fin b)),\n      (∀ i, 0 ≤ p i) → (∑ i, p i = 1) →\n      ShirokovSelectiveLOCC.branchList T (CStarMatrix.ofMatrix.symm ρ.val) =\n        (List.finRange N).map (fun i => (p i : ℂ) • CStarMatrix.ofMatrix.symm (out i).val) →\n      (∑ i, ENNReal.ofReal (p i) * ShirokovSelectiveLOCC.envelope lam (out i)) ≤\n        ShirokovSelectiveLOCC.envelope lam ρ\n",
+    "state": "preparing",
+    "target_digest": "d73084d728ee7aa6aa9f7ef735b0b0b35e37b39171ecf410795db83d92a1ff9b"
+  },
+  "target_id": "proposition"
+}

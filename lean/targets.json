@@ -24,6 +24,30 @@
           "value": "本题考察各方保留经典测量结果时，$E_F^\\lambda$ 是否仍为平均意义下的纠缠单调量。论文推论 1 已证明其在非选择性 LOCC 下的单调性。"
         }
       },
+      "review": {
+        "boundary_cases": "One-dimensional factors and the done protocol are included. States can have zero eigenvalues and leaf probabilities can vanish. Parameter zero and zero-dimensional factors are excluded explicitly.",
+        "correspondence": {
+          "conclusion": "The probability-weighted average of the terminal approximation values is at most the input approximation value. The frozen Lean target asserts that inequality in the conjectured direction.",
+          "correspondence": "The matrix density carrier, the two infima, the grouped Kraus recursion, the terminal list identity and the final inequality account for each mathematical obligation in the frozen README.",
+          "definitions": "Equation (1) and §2 determine the finite pure-state convex roof and entropy. Equation (13) and footnote 7 determine the approximation using the unsquared trace norm on the same state space.",
+          "hypotheses": "Positive finite local dimensions, a positive real parameter and a complete finite local instrument tree are required. Each terminal matrix is represented by its probability times a density state.",
+          "reviewer": "site-review-_KEUZMRqNSmc5Oan3V3b7d4Ao7c-BRsMkprZqURl_jw",
+          "scope": "The paper addresses general separable local Hilbert spaces. The source question is registered in finite dimensions with finite-round protocols on fixed local spaces, which contain the cited one-round witness.",
+          "source_statement": "The heading and conjectural sentence of §7, p. 20 of arXiv:2609.30246v1 ask whether the approximation is nonincreasing under selective LOCC. Corollary 1 footnote 10 calls this an open question."
+        },
+        "dependencies": "The frozen Target.lean text imports Mathlib for matrix operations, continuous functional calculus and nonnegative extended reals. Solution.lean separately imports the fixed TrureTuring disproof.",
+        "domains": "Fin a × Fin b indexes the joint matrix. Density states are positive semidefinite complex matrices of trace one. Ensemble and terminal indices are finite and the approximation takes values in ENNReal.",
+        "evidence": {
+          "audit_sha256": "b1de100ca251d7cdbd7d6f2e4e1fa21fa3eb3183c8c2fb20e84b70cf1d184007",
+          "owner_pull_request": 1,
+          "proposal_sha256": "ed709c1a5a272a037701e670d0c0247b08e31e90f48ff47ff2d39bf505ad5c97"
+        },
+        "nonvacuity": "Finite density states and their spectral ensembles exist for all permitted dimensions. The done protocol and the two-outcome local projective measurement both realize the branch hypotheses.",
+        "preparer": "site-publication-5e099772ebdd09dce578876d36313ef8614f1b9c",
+        "reviewer": "site-review-_KEUZMRqNSmc5Oan3V3b7d4Ao7c-BRsMkprZqURl_jw",
+        "source_sha256": "1287cafda82533a40e060884355485f82d775768d0cae94266c7a72651a7c4b0",
+        "target_digest": "d73084d728ee7aa6aa9f7ef735b0b0b35e37b39171ecf410795db83d92a1ff9b"
+      },
       "source": {
         "authors": [
           "M. E. Shirokov"
@@ -34,7 +58,7 @@
         "revision": "5e099772ebdd09dce578876d36313ef8614f1b9c",
         "sha256": "1287cafda82533a40e060884355485f82d775768d0cae94266c7a72651a7c4b0"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "d73084d728ee7aa6aa9f7ef735b0b0b35e37b39171ecf410795db83d92a1ff9b"
     }
   }
