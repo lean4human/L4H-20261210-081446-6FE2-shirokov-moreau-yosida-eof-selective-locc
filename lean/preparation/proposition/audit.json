@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Dimension one on either side is included. With dimension zero there is no trace-one matrix, and the positive dimension tests exclude that situation explicitly.",
+      "clause": "finite-density-states",
+      "conclusion": "Input, output and infimum variables all refer to density matrices on the indicated tensor product. The pure vectors used in decompositions define associated states on that space.",
+      "definitions": "Fin a × Fin b labels the tensor product basis in Target.lean lines 6–7. CStarMatrix with the matrix order gives positive semidefiniteness and the subtype requires complex trace one.",
+      "dependencies": "The carrier uses Mathlib finite complex matrices, matrix order and trace. The paper defines density states in §2, p. 4, and specializes to finite systems in §1, p. 2.",
+      "hypotheses": "The hypotheses 0 < a and 0 < b appear at Target.lean line 97. The frozen README additionally spells out positive semidefiniteness and trace one in Definitions and assumptions.",
+      "nonvacuity": "For any permitted dimensions a basis vector exists and its rank-one projector is a density state. The protocol may already be finished on such an input.",
+      "quantifiers": "The positive dimensions are arbitrary natural numbers, and every input and output state is drawn from the same joint carrier for those dimensions.",
+      "scope_and_credit": "The paper permits separable Hilbert spaces of general dimension. The frozen title and state quantifiers select positive finite dimensions of Shirokov’s problem.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Semidefiniteness permits a nontrivial kernel, so pure states are included. The zero matrix is excluded by the trace condition.",
+      "clause": "density-operator",
+      "conclusion": "The finite matrix model has exactly the normalization of quantum states in §2. Unnormalized leaves are made from a scalar weight times such a state.",
+      "definitions": "DensityState requires a complex square matrix that is positive in the matrix order and has trace exactly one.",
+      "dependencies": "The carrier relies on Mathlib CStarMatrix order and Matrix.trace. In finite dimension every positive matrix has finite trace.",
+      "hypotheses": "The frozen assumptions explicitly require positive semidefiniteness and trace one. The subtype provides both conditions for each state.",
+      "nonvacuity": "In positive dimensions any normalized basis ket gives a positive rank-one projector of trace one, as needed for a pure density state.",
+      "quantifiers": "Every state variable is a density operator, including the input, the prescribed average of each pure-state ensemble, and the approximating and terminal states.",
+      "scope_and_credit": "This is the finite case of Shirokov’s definition of quantum states as positive trace-class operators of unit trace in §2, p. 4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The weight constraints permit zeros and rule out a size-zero ensemble. Zero eigenvalues contribute zero to the entropy, as in the source convention.",
+      "clause": "finite-pure-state-convex-roof",
+      "conclusion": "The real cost is the sum of probability times reduced entropy. Its infimum in ENNReal implements the nonnegative finite-dimensional E_F in Eq. (1).",
+      "definitions": "The mass-one coefficient vector at lines 19–25 gives a unit ket, rankOne is its outer product with its conjugate, and partialTraceRight traces out the second factor. Entropy uses the natural logarithm.",
+      "dependencies": "The mathematical ingredients are the finite partial trace and von Neumann entropy of §1 Eq. (1) and §2, implemented with Mathlib matrix operations and CFC.log.",
+      "hypotheses": "Real ensemble weights are nonnegative and sum to one. Ensemble.average requires their weighted rank-one matrices to sum to the prescribed density matrix.",
+      "nonvacuity": "A finite spectral decomposition supplies an admissible ensemble for each finite density matrix. One unit ket alone supplies an ensemble for a pure state.",
+      "quantifiers": "The outer infimum ranges over every natural ensemble size and the inner infimum over every ensemble with that size and the prescribed average.",
+      "scope_and_credit": "The paper uses the continuous convex roof in its general setting and states that it coincides with Eq. (1) on finite systems in §1, pp. 2–3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The calculation gives zero for X equal to zero and includes matrices with zero singular values. The factor one over twice the parameter belongs to the envelope definition.",
+      "clause": "unsquared-trace-norm",
+      "conclusion": "The square root is inside the trace and the resulting norm is the quantity used to the first power in Eq. (13), with coefficient one over twice the parameter.",
+      "definitions": "CFC.sqrt acts on the positive matrix Mᴴ * M and the real part of its trace gives the sum of singular values, namely the Schatten trace norm.",
+      "dependencies": "Target.lean uses Mathlib conjugate transpose, multiplication, continuous functional calculus square root, trace and the real part. The paper specifies the norm at §2, p. 4.",
+      "hypotheses": "The argument Mᴴ * M is positive semidefinite for every M, including arbitrary differences of density states and differences with a kernel.",
+      "nonvacuity": "Taking identical density matrices gives zero penalty. Distinct orthogonal pure-state projectors provide a permitted difference with strictly positive trace norm.",
+      "quantifiers": "The norm formula applies to every complex joint matrix X and is used on the difference of two density matrices in the envelope.",
+      "scope_and_credit": "The unsquared convention is explicit in Shirokov’s Eq. (13) and footnote 7 on p. 7. This convention determines the recorded approximation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At sigma equal to rho the penalty is zero. Parameter zero is excluded by the target hypothesis and each denominator in scope is strictly positive.",
+      "clause": "moreau-yosida-approximation",
+      "conclusion": "The displayed definition implements the first infimum in Eq. (13). ENNReal.ofReal embeds the nonnegative penalty for positive parameter.",
+      "definitions": "The integrand adds the formation at sigma to the unsquared trace norm of rho minus sigma divided by twice the real parameter.",
+      "dependencies": "This clause uses the audited convex roof of Eq. (1) and the trace norm in Eq. (13) and footnote 7. Mathlib supplies the ordered ENNReal infimum.",
+      "hypotheses": "Target.lean line 97 imposes positivity on the parameter. The infimum binds the same density subtype used for the input, with the same dimensions a and b.",
+      "nonvacuity": "The state rho itself provides an admissible sigma with finite formation. Every permitted parameter therefore yields a finite nonnegative approximation.",
+      "quantifiers": "For each positive real parameter and each density state rho, the infimum ranges over all density states sigma of the very same finite joint space.",
+      "scope_and_credit": "Shirokov’s Eq. (13) applies to general separable local spaces. This formula gives that approximation on the finite spaces represented in the frozen target.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The done protocol leaves the input unchanged as its single output matrix. A Kraus group with zero action yields zero mass along that continuation.",
+      "clause": "finite-selective-local-protocol",
+      "conclusion": "The branch recursion preserves the outcome record by concatenating continuations for the different outcomes. The Kraus labels within one outcome are summed in its quantum update.",
+      "definitions": "The constructors choose Alice, Bob or termination. The quantum update sums the conjugations by tensor products of the acting party’s Kraus operator and the other party’s identity.",
+      "dependencies": "The construction uses Mathlib finite sums, conjugate transpose and Kronecker product. It spells out the finite local implementation of selective LOCC in the §7 question.",
+      "hypotheses": "Instrument completeness is the sum of K dagger times K over both indices equaling the acting party’s identity. One continuation per recorded outcome models classical conditioning.",
+      "nonvacuity": "The identity instrument and two-outcome local projective measurements meet completeness. Both are covered without placing a bound on the depth of all protocols together.",
+      "quantifiers": "Every finite instrument tree on the fixed spaces is in scope. At each node the outcome index is finite and each outcome has a finite Kraus index set.",
+      "scope_and_credit": "The frozen target asks about finite branching and finite depth on fixed local spaces. The one-round local measurement used by TrureTuring is within Shirokov’s broader scope.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero-probability leaf must have zero unnormalized matrix. Every density state can be assigned there since multiplication by its zero probability cancels the contribution.",
+      "clause": "normalized-terminal-ensemble",
+      "conclusion": "The leaves carry exactly the ensemble used for the selective average. The explicit list equality enforces the correspondence for every leaf, including zero-mass leaves.",
+      "definitions": "Equating the unnormalized branch matrix with probability times the normalized state identifies the probability with the trace of that branch.",
+      "dependencies": "The weight and average-state convention is in §2, p. 4. The branch equation uses the finite matrix update and the density-state trace condition of the frozen target.",
+      "hypotheses": "The probabilities must be nonnegative and sum to one, and the list equation identifies each indexed product with its actual terminal matrix.",
+      "nonvacuity": "Complete Kraus instruments preserve the total trace across outcomes. Each positive-trace leaf can be normalized, and the done protocol gives a weight-one terminal state.",
+      "quantifiers": "The target quantifies over every finite terminal list length and every family of real probabilities and normalized output states consistent with that ordered list.",
+      "scope_and_credit": "The paper’s selective question retains the classical outcome. The frozen manuscript makes the finite ordered indexing and zero-weight convention explicit.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero-probability terms have weight zero in ENNReal. The no-operation protocol gives equality with one outcome of weight one.",
+      "clause": "selective-average-inequality",
+      "conclusion": "The output average lies on the left of ≤ and the input value is on the right. This matches the positive monotonicity conjecture in §7 and is the proposition negated upstream.",
+      "definitions": "Each output approximation uses the same parameter and ambient bipartite space as the input. The probability-weighted sum applies the approximation to each normalized outcome separately.",
+      "dependencies": "The average uses the audited density carrier, envelope and branch recursion. Corollary 1 supplies the separate source result about an operation with its outcome record discarded.",
+      "hypotheses": "Positivity of dimensions and parameter, nonnegative normalized probabilities and agreement with every unnormalized terminal branch are antecedents of the comparison.",
+      "nonvacuity": "The protocol and ensemble premises admit actual examples, including the two half-weight leaves in the fixed 5-by-3 counterexample at parameter 7/2.",
+      "quantifiers": "The claim is universal over positive dimensions and parameters, every input density state, every finite protocol, and all normalized terminal ensembles that satisfy the hypotheses.",
+      "scope_and_credit": "Shirokov posed the conjecture in §7 of arXiv:2609.30246v1. TrureTuring’s pinned result refutes the finite-dimensional, finite-round universal proposition.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "ed709c1a5a272a037701e670d0c0247b08e31e90f48ff47ff2d39bf505ad5c97",
+  "repository": "lean4human/L4H-20261210-081446-6FE2-shirokov-moreau-yosida-eof-selective-locc",
+  "reviewer_operation": "site-review-_KEUZMRqNSmc5Oan3V3b7d4Ao7c-BRsMkprZqURl_jw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen README states the finite-dimensional, finite-round form of Shirokov’s §7 conjecture from arXiv:2609.30246v1, p. 20. The audited clauses cover the finite joint domain, the normalization of density operators, all finite pure-state ensembles, the trace norm, the approximation, complete selective Kraus trees, the normalized terminal ensemble and the average-to-input inequality. Their exact anchors are in the reviewed README and Target.lean. Equations (1) and (13), §2 and footnote 7 give the underlying definitions. The paper discusses local flags in Eq. (38) and preservation of flag probabilities on p. 21 as possible routes to the main conjecture. The distinct infinite-dimensional convex roof questions appear in §1 and footnote 2.",
+  "source_digest": "1287cafda82533a40e060884355485f82d775768d0cae94266c7a72651a7c4b0",
+  "target_id": "proposition"
+}
