@@ -2,6 +2,7 @@
 import Target
 import D5.S3.Quantum.Entanglement.MoreauYosidaFormationSelectiveLoccRefutation
 
+open scoped BigOperators
 open D5.S3.Quantum.Entanglement
 
 private theorem shirokovFormation_eq {a b : ℕ}
@@ -58,6 +59,15 @@ theorem wishpool_disproof : ¬ wishpool_target_prop := by
   intro hTarget
   apply MoreauYosidaFormationSelectiveLoccRefutation.result
   intro a b ha hb lam hlam ρ T N p out hp hsum hbranches
-  simpa only [shirokovEnvelope_eq] using
-    hTarget a b ha hb lam hlam ρ (shirokovProtocol T) N p out hp hsum
-      ((shirokovBranches_eq T _).trans hbranches)
+  calc
+    (∑ i, ENNReal.ofReal (p i) * MoreauYosidaFormationSelectiveLoccRefutation.E_F_my lam (out i)) =
+        ∑ i, ENNReal.ofReal (p i) * ShirokovSelectiveLOCC.envelope lam (out i) := by
+      apply Finset.sum_congr rfl
+      intro i _
+      exact congrArg (fun x : ENNReal => ENNReal.ofReal (p i) * x)
+        (shirokovEnvelope_eq lam (out i)).symm
+    _ ≤ ShirokovSelectiveLOCC.envelope lam ρ :=
+      hTarget a b ha hb lam hlam ρ (shirokovProtocol T) N p out hp hsum
+        ((shirokovBranches_eq T _).trans hbranches)
+    _ = MoreauYosidaFormationSelectiveLoccRefutation.E_F_my lam ρ :=
+      shirokovEnvelope_eq lam ρ
